@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Flower Heart Scene</title>
+<style>
+html,body{
+  margin:0;
+  padding:0;
+  overflow:hidden;
+  background:linear-gradient(#ffd6e8,#fff);
+  font-family:sans-serif;
+}
+#scene{
+  position:relative;
+  width:100vw;
+  height:100vh;
+}
+
+/* ดอกไม้ */
+.flower{
+  position:absolute;
+  bottom:0;
+  width:40px;
+  height:120px;
+}
+.stem{
+  width:4px;
+  height:80px;
+  background:green;
+  margin:auto;
+}
+.head{
+  width:40px;
+  height:40px;
+  background:pink;
+  border-radius:50%;
+  position:absolute;
+  top:0;
+  left:0;
+  animation:sway 3s ease-in-out infinite;
+}
+@keyframes sway{
+  0%{transform:rotate(-8deg)}
+  50%{transform:rotate(8deg)}
+  100%{transform:rotate(-8deg)}
+}
+
+/* หัวใจ */
+.heart{
+  position:absolute;
+  font-size:24px;
+  pointer-events:none;
+}
+
+/* กลีบ */
+.petal{
+  position:absolute;
+  width:8px;
+  height:8px;
+  background:pink;
+  border-radius:50%;
+}
+
+/* popup */
+#popup{
+  position:fixed;
+  inset:0;
+  background:rgba(0,0,0,.6);
+  display:none;
+  align-items:center;
+  justify-content:center;
+}
+#popup div{
+  background:white;
+  padding:20px;
+  border-radius:10px;
+}
+
+/* หน้าจอเริ่ม */
+#start{
+  position:fixed;
+  inset:0;
+  background:linear-gradient(#ffb6c1,#fff);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:22px;
+}
+</style>
+</head>
+<body>
+
+<div id="start">แตะหน้าจอ 1 ครั้งเพื่อเริ่ม 💕</div>
+
+<div id="scene"></div>
+
+<div id="popup">
+  <div>💌 ข้อความพิเศษสำหรับเธอ 💖<br><br>
+  <button onclick="popup.style.display='none'">ปิด</button>
+  </div>
+</div>
+
+<audio id="music" loop>
+  <source src="https://audio.jukehost.co.uk/7GQw7wz1Vn8PXw6nUblYJZhzpwh1MOTb.mp3">
+</audio>
+
+<script>
+const scene = document.getElementById("scene");
+const popup = document.getElementById("popup");
+const music = document.getElementById("music");
+const start = document.getElementById("start");
+
+let tiltX = 0;
+
+/* เริ่มทุกอย่างหลังแตะ */
+start.addEventListener("click",()=>{
+  start.style.display="none";
+  document.body.style.background = "linear-gradient(#c9f0ff,#fff)";
+  music.play();
+  createFlowers();
+});
+
+/* ดอกไม้ */
+function createFlowers(){
+  for(let i=0;i<6;i++){
+    const f=document.createElement("div");
+    f.className="flower";
+    f.style.left=(i*15+10)+"vw";
+    f.innerHTML=`<div class="head"></div><div class="stem"></div>`;
+    f.onclick=(e)=>{
+      e.stopPropagation();
+      explodePetals(e.clientX,e.clientY);
+    };
+    scene.appendChild(f);
+  }
+}
+
+/* กลีบแตก */
+function explodePetals(x,y){
+  for(let i=0;i<15;i++){
+    const p=document.createElement("div");
+    p.className="petal";
+    p.style.left=x+"px";
+    p.style.top=y+"px";
+    scene.appendChild(p);
+    let vx=(Math.random()-0.5)*6;
+    let vy=(Math.random()-0.5)*6;
+    let life=60;
+    const t=setInterval(()=>{
+      x+=vx; y+=vy; vy+=0.3;
+      p.style.left=x+"px";
+      p.style.top=y+"px";
+      if(--life<0){p.remove();clearInterval(t);}
+    },16);
+  }
+}
+
+/* หัวใจ */
+setInterval(()=>{
+  const h=document.createElement("div");
+  h.className="heart";
+  h.textContent="💗";
+  let x=Math.random()*innerWidth;
+  let y=innerHeight;
+  let vx=tiltX*0.8;
+  let vy=-4; // <<< ปรับความเร็วหัวใจตรงนี้ (เลขยิ่งติดลบยิ่งเร็ว)
+  scene.appendChild(h);
+
+  const t=setInterval(()=>{
+    x+=vx;
+    y+=vy;
+    vy+=0.15; // <<< ความแรงแรงโน้มถ่วง
+    h.style.left=x+"px";
+    h.style.top=y+"px";
+    if(y>innerHeight){h.remove();clearInterval(t);}
+  },16);
+},300);
+
+/* เอียงมือถือ */
+window.addEventListener("deviceorientation",(e)=>{
+  tiltX = e.gamma/15; // <<< เพิ่มเลขให้เทแรงขึ้น
+});
+
+/* แตะเปิด popup */
+scene.addEventListener("dblclick",()=>{
+  popup.style.display="flex";
+});
+</script>
+
+</body>
+</html>
